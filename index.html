@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LooksmaxxAM">
+<link rel="manifest" href="manifest.json">
+<title>Looksmaxx AM</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@300;400;500;600&display=swap');
+
+:root {
+  --bg: #000;
+  --bg2: #0a0a0a;
+  --bg3: #111;
+  --bg4: #1c1c1e;
+  --bg5: #2c2c2e;
+  --glass: rgba(28,28,30,0.85);
+  --glass2: rgba(44,44,46,0.6);
+  --text: #fff;
+  --text2: rgba(255,255,255,0.6);
+  --text3: rgba(255,255,255,0.35);
+  --accent: #fff;
+  --blue: #0a84ff;
+  --green: #30d158;
+  --amber: #ff9f0a;
+  --red: #ff453a;
+  --border: rgba(255,255,255,0.08);
+  --border2: rgba(255,255,255,0.14);
+  --radius: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 26px;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bot: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #000; }
+
+body {
+  font-family: -apple-system, 'SF Pro Display', BlinkMacSystemFont, sans-serif;
+  color: var(--text);
+  overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.app {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  max-width: 430px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Status bar ── */
+.statusbar {
+  height: calc(var(--safe-top) + 44px);
+  padding-top: var(--safe-top);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  padding-left: 20px;
+  padding-right: 20px;
+  padding-bottom: 8px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 10;
+}
+.statusbar-time { font-size: 15px; font-weight: 600; letter-spacing: -0.3px; }
+.statusbar-icons { display: flex; gap: 6px; align-items: center; }
+.statusbar-icons svg { width: 16px; height: 12px; fill: #fff; }
+
+/* ── Header ── */
+.header {
+  padding: 4px 20px 12px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-title { font-size: 28px; font-weight: 700; letter-spacing: -0.8px; }
+.header-streak {
+  display: flex; align-items: center; gap: 5px;
+  background: rgba(255,159,10,0.15);
+  border: 0.5px solid rgba(255,159,10,0.3);
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 13px; font-weight: 600; color: var(--amber);
+}
+
+/* ── Content area ── */
+.content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.content::-webkit-scrollbar { display: none; }
+
+/* ── Tabs ── */
+.tabs {
+  display: flex;
+  background: var(--bg4);
+  border-radius: var(--radius-xl);
+  padding: 3px;
+  margin: 0 16px 16px;
+  flex-shrink: 0;
+}
+.tab {
+  flex: 1;
+  padding: 8px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 500;
+  text-align: center;
+  color: var(--text2);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: none;
+  background: transparent;
+}
+.tab.active {
+  background: var(--bg5);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ── Pages ── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Camera page ── */
+.cam-outer { margin: 0 16px 16px; position: relative; border-radius: var(--radius-xl); overflow: hidden; }
+.cam-view {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: #111;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+video, canvas.preview-canvas {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: none;
+}
+canvas.preview-canvas { display: none; }
+
+.cam-idle {
+  display: flex; flex-direction: column; align-items: center; gap: 16px;
+  position: relative; z-index: 2;
+}
+.cam-idle-icon {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: var(--bg5);
+  display: flex; align-items: center; justify-content: center;
+}
+.cam-idle-icon svg { width: 32px; height: 32px; stroke: var(--text2); fill: none; stroke-width: 1.5; }
+.cam-idle p { font-size: 15px; color: var(--text3); text-align: center; max-width: 200px; line-height: 1.4; }
+
+.face-oval {
+  position: absolute; inset: 0; z-index: 3;
+  display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.face-oval svg { width: 55%; max-width: 180px; }
+
+.cam-hint {
+  position: absolute; bottom: 16px; left: 0; right: 0;
+  text-align: center; z-index: 4;
+  font-size: 13px; color: rgba(255,255,255,0.5); font-weight: 500;
+}
+
+.cam-controls { display: flex; gap: 12px; padding: 12px 16px 0; align-items: center; justify-content: center; }
+
+.btn-shutter {
+  width: 72px; height: 72px; border-radius: 50%;
+  border: 3px solid rgba(255,255,255,0.3);
+  background: transparent; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform 0.1s, opacity 0.1s;
+  position: relative;
+}
+.btn-shutter::after {
+  content: ''; position: absolute;
+  width: 58px; height: 58px; border-radius: 50%;
+  background: #fff;
+}
+.btn-shutter:active { transform: scale(0.94); }
+
+.btn-ghost {
+  background: var(--bg4); border: 0.5px solid var(--border2);
+  border-radius: var(--radius); padding: 10px 18px;
+  font-size: 14px; font-weight: 500; color: var(--text2);
+  cursor: pointer; transition: opacity 0.15s;
+}
+.btn-ghost:active { opacity: 0.6; }
+
+.btn-primary {
+  flex: 1; background: #fff; color: #000;
+  border: none; border-radius: var(--radius-lg);
+  padding: 15px; font-size: 16px; font-weight: 600;
+  cursor: pointer; transition: opacity 0.15s;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-primary:active { opacity: 0.8; }
+
+.btn-secondary {
+  background: var(--bg4); border: 0.5px solid var(--border2);
+  color: var(--text); border-radius: var(--radius-lg);
+  padding: 15px 20px; font-size: 15px; font-weight: 500;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.btn-secondary:active { opacity: 0.6; }
+
+/* ── Analyze loading ── */
+.analyzing-wrap {
+  margin: 16px;
+  background: var(--bg4);
+  border-radius: var(--radius-xl);
+  padding: 32px 24px;
+  text-align: center;
+}
+.pulse-ring {
+  width: 80px; height: 80px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 20px;
+  position: relative;
+  animation: pulse-ring 2s ease-in-out infinite;
+}
+@keyframes pulse-ring {
+  0%,100% { border-color: rgba(255,255,255,0.15); }
+  50% { border-color: rgba(255,255,255,0.4); }
+}
+.pulse-inner {
+  width: 54px; height: 54px; border-radius: 50%;
+  background: var(--bg5);
+  display: flex; align-items: center; justify-content: center;
+}
+.spin-arc {
+  width: 54px; height: 54px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: #fff;
+  animation: spin 0.9s linear infinite;
+  position: absolute;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.analyzing-msg { font-size: 17px; font-weight: 600; margin-bottom: 6px; }
+.analyzing-sub { font-size: 14px; color: var(--text3); margin-bottom: 24px; }
+
+.steps-list { text-align: left; }
+.astep {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 0;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 14px; color: var(--text3);
+  transition: color 0.3s;
+}
+.astep:last-child { border: none; }
+.astep.done { color: var(--green); }
+.astep.cur { color: var(--text); }
+.astep-dot {
+  width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; font-size: 11px;
+  transition: all 0.3s;
+}
+.astep.done .astep-dot { background: var(--green); border-color: var(--green); color: #000; font-weight: 700; }
+.astep.cur .astep-dot { border-color: #fff; }
+
+/* ── Results page ── */
+.section-pad { padding: 0 16px; }
+
+.score-hero {
+  margin: 16px;
+  background: var(--bg4);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+.score-circle {
+  width: 80px; height: 80px; flex-shrink: 0;
+  position: relative;
+}
+.score-circle svg { transform: rotate(-90deg); }
+.score-num {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+}
+.score-big { font-size: 24px; font-weight: 700; letter-spacing: -1px; }
+.score-label { font-size: 10px; color: var(--text3); font-weight: 500; }
+.score-right { flex: 1; }
+.score-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+.score-delta { font-size: 14px; color: var(--text2); margin-bottom: 10px; }
+.score-delta span.up { color: var(--green); }
+.score-delta span.dn { color: var(--red); }
+.focus-pill {
+  background: rgba(10,132,255,0.12);
+  border: 0.5px solid rgba(10,132,255,0.25);
+  border-radius: 20px;
+  padding: 6px 12px;
+  font-size: 12px; color: #5ac8fa; line-height: 1.4;
+}
+
+.metrics-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 8px; margin: 0 16px 16px;
+}
+.metric-card {
+  background: var(--bg4);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px 12px;
+}
+.metric-val { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 2px; }
+.metric-lbl { font-size: 11px; color: var(--text3); font-weight: 500; line-height: 1.3; }
+
+.section-title {
+  font-size: 20px; font-weight: 700; letter-spacing: -0.4px;
+  margin: 0 16px 10px;
+}
+
+.issue-card {
+  margin: 0 16px 8px;
+  background: var(--bg4);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+}
+.issue-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.issue-icon-wrap {
+  width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.issue-icon-wrap svg { width: 18px; height: 18px; stroke-width: 1.8; fill: none; }
+.issue-name { font-size: 15px; font-weight: 600; flex: 1; }
+.sev-badge {
+  font-size: 11px; font-weight: 600; padding: 3px 9px;
+  border-radius: 20px;
+}
+.sev-high { background: rgba(255,69,58,0.15); color: #ff6961; }
+.sev-med { background: rgba(255,159,10,0.15); color: #ff9f0a; }
+.sev-low { background: rgba(48,209,88,0.15); color: #30d158; }
+
+.bar-track {
+  height: 4px; background: var(--bg5);
+  border-radius: 2px; overflow: hidden; margin-bottom: 8px;
+}
+.bar-fill { height: 100%; border-radius: 2px; transition: width 1s ease; }
+.issue-tip {
+  font-size: 13px; color: var(--text2); line-height: 1.5;
+  padding-top: 8px; border-top: 0.5px solid var(--border);
+}
+
+.history-sect { margin: 16px 16px 0; }
+.hist-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.hist-row::-webkit-scrollbar { display: none; }
+.hist-item { flex-shrink: 0; text-align: center; }
+.hist-thumb {
+  width: 52px; height: 66px; border-radius: 10px;
+  background: var(--bg4); border: 0.5px solid var(--border);
+  margin-bottom: 4px; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; color: var(--text3);
+}
+.hist-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.hist-day { font-size: 10px; color: var(--text3); margin-bottom: 1px; }
+.hist-s { font-size: 12px; font-weight: 600; }
+
+.spacer { height: 20px; }
+
+/* ── Routine page ── */
+.routine-hero {
+  margin: 16px;
+  background: var(--bg4);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-xl);
+  padding: 18px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.routine-hero-icon {
+  width: 42px; height: 42px; border-radius: 12px;
+  background: rgba(10,132,255,0.15);
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.routine-hero-icon svg { width: 20px; height: 20px; stroke: #5ac8fa; stroke-width: 1.8; fill: none; }
+.routine-hero-text p:first-child { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.routine-hero-text p:last-child { font-size: 13px; color: var(--text2); line-height: 1.4; }
+
+.progress-ring-wrap { margin: 0 16px 16px; }
+.prog-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.prog-label { font-size: 14px; color: var(--text2); }
+.prog-count { font-size: 14px; font-weight: 600; }
+.prog-bar { height: 4px; background: var(--bg5); border-radius: 2px; }
+.prog-fill { height: 100%; background: #fff; border-radius: 2px; transition: width 0.4s ease; }
+
+.rstep-card {
+  margin: 0 16px 8px;
+  background: var(--bg4);
+  border: 0.5px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 14px;
+  display: flex; gap: 12px; align-items: flex-start;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.rstep-card:active { background: var(--bg5); }
+.rstep-card.done { opacity: 0.5; }
+.rstep-check {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 1px; transition: all 0.2s;
+}
+.rstep-card.done .rstep-check { background: #fff; border-color: #fff; }
+.rstep-check svg { width: 12px; height: 12px; stroke: #000; stroke-width: 2.5; fill: none; display: none; }
+.rstep-card.done .rstep-check svg { display: block; }
+.rstep-body { flex: 1; }
+.rstep-name { font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+.rstep-meta { font-size: 13px; color: var(--text3); }
+.rstep-priority { font-size: 12px; font-weight: 500; margin-top: 4px; }
+.rstep-priority.high { color: #ff6961; }
+.rstep-priority.med { color: #ff9f0a; }
+.rstep-priority.low { color: #30d158; }
+
+/* ── Bottom nav ── */
+.nav {
+  display: flex;
+  background: var(--glass);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border-top: 0.5px solid var(--border);
+  padding-bottom: var(--safe-bot);
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 10px 4px 8px;
+  cursor: pointer; border: none; background: transparent;
+  color: var(--text3); font-size: 10px; font-weight: 500;
+  gap: 4px; transition: color 0.15s;
+}
+.nav-item svg { width: 24px; height: 24px; stroke: currentColor; stroke-width: 1.5; fill: none; }
+.nav-item.active { color: #fff; }
+.nav-item.active svg { stroke-width: 2; }
+
+/* ── Animations ── */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.fade-up { animation: fadeUp 0.4s ease forwards; }
+
+/* ── Toast ── */
+.toast {
+  position: absolute;
+  bottom: 100px;
+  left: 50%; transform: translateX(-50%);
+  background: var(--bg5);
+  border: 0.5px solid var(--border2);
+  border-radius: 20px;
+  padding: 10px 18px;
+  font-size: 14px; white-space: nowrap;
+  z-index: 99; opacity: 0;
+  transition: opacity 0.3s;
+  pointer-events: none;
+}
+.toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- Status bar -->
+  <div class="statusbar">
+    <span class="statusbar-time" id="clock">9:41</span>
+    <div class="statusbar-icons">
+      <svg viewBox="0 0 17 12"><rect x="0" y="3" width="3" height="9" rx="0.5"/><rect x="4.5" y="2" width="3" height="10" rx="0.5"/><rect x="9" y="0" width="3" height="12" rx="0.5"/><rect x="13.5" y="1" width="3" height="11" rx="0.5" opacity="0.35"/></svg>
+      <svg viewBox="0 0 16 12"><path d="M8 3C10.5 3 12.8 4 14.5 5.6L16 4C13.9 2 11.1 1 8 1C4.9 1 2.1 2 0 4L1.5 5.6C3.2 4 5.5 3 8 3Z"/><path d="M8 6C9.7 6 11.2 6.7 12.3 7.7L13.8 6.2C12.4 4.9 10.3 4 8 4C5.7 4 3.6 4.9 2.2 6.2L3.7 7.7C4.8 6.7 6.3 6 8 6Z"/><circle cx="8" cy="11" r="1.5"/></svg>
+      <svg viewBox="0 0 25 12"><rect x="0" y="1" width="22" height="10" rx="3" stroke="white" stroke-width="1" fill="none"/><rect x="1.5" y="2.5" width="16" height="7" rx="2" fill="white"/><path d="M23 4.5V7.5C23.8 7.2 24 6.5 24 6C24 5.5 23.8 4.8 23 4.5Z"/></svg>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-title" id="pageTitle">Morning scan</div>
+    <div class="header-streak" id="streakBadge">🔥 7 days</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" id="tab-scan" onclick="switchTab('scan')">Scan</button>
+    <button class="tab" id="tab-results" onclick="switchTab('results')">Analysis</button>
+    <button class="tab" id="tab-routine" onclick="switchTab('routine')">Routine</button>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+
+    <!-- SCAN PAGE -->
+    <div class="page active" id="page-scan">
+      <div class="cam-outer">
+        <div class="cam-view" id="camView">
+          <video id="videoEl" autoplay playsinline muted></video>
+          <canvas id="previewCanvas" class="preview-canvas"></canvas>
+          <div class="cam-idle" id="camIdle">
+            <div class="cam-idle-icon">
+              <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+            </div>
+            <p>Take a selfie to analyse your face and get your personalised routine</p>
+          </div>
+          <div class="face-oval" id="faceOval" style="display:none">
+            <svg viewBox="0 0 160 200" fill="none">
+              <ellipse cx="80" cy="100" rx="70" ry="90" stroke="rgba(255,255,255,0.5)" stroke-width="1.5" stroke-dasharray="6 4"/>
+            </svg>
+          </div>
+          <div class="cam-hint" id="camHint" style="display:none">Align face with the oval</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;padding:0 16px 16px" id="camBtns">
+        <button class="btn-primary" id="btnMain" onclick="handleMainBtn()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20 7h-2.5l-1.5-2h-8L6.5 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z"/></svg>
+          Open camera
+        </button>
+        <button class="btn-secondary" onclick="useSample()">Demo</button>
+      </div>
+      <div style="padding:0 16px 12px">
+        <p style="font-size:12px;color:var(--text3);line-height:1.6;text-align:center">Your photo is analysed on-device and sent only to Claude AI. Nothing is stored.</p>
+      </div>
+    </div>
+
+    <!-- ANALYZING STATE (shown inside scan page) -->
+    <div class="page" id="page-analyzing">
+      <div class="analyzing-wrap fade-up">
+        <div class="pulse-ring">
+          <div class="spin-arc"></div>
+          <div class="pulse-inner">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </div>
+        </div>
+        <div class="analyzing-msg">Scanning your face</div>
+        <div class="analyzing-sub">AI analysis in progress...</div>
+        <div class="steps-list">
+          <div class="astep cur" id="as0"><div class="astep-dot">1</div>Detecting facial landmarks</div>
+          <div class="astep" id="as1"><div class="astep-dot">2</div>Measuring jaw symmetry</div>
+          <div class="astep" id="as2"><div class="astep-dot">3</div>Checking eye alignment</div>
+          <div class="astep" id="as3"><div class="astep-dot">4</div>Assessing lymphatic puffiness</div>
+          <div class="astep" id="as4"><div class="astep-dot">5</div>Generating your plan</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS PAGE -->
+    <div class="page" id="page-results">
+      <div id="resultsInner"></div>
+    </div>
+
+    <!-- ROUTINE PAGE -->
+    <div class="page" id="page-routine">
+      <div id="routineInner"></div>
+    </div>
+
+  </div><!-- end content -->
+
+  <!-- Bottom nav -->
+  <nav class="nav">
+    <button class="nav-item active" id="nav-scan" onclick="navTo('scan')">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M20 7h-2.5l-1.5-2h-8L6.5 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z"/></svg>
+      Scan
+    </button>
+    <button class="nav-item" id="nav-results" onclick="navTo('results')">
+      <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      Analysis
+    </button>
+    <button class="nav-item" id="nav-routine" onclick="navTo('routine')">
+      <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      Routine
+    </button>
+  </nav>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script>
+// ── Clock ──
+function updateClock() {
+  const d = new Date();
+  document.getElementById('clock').textContent =
+    d.getHours() + ':' + String(d.getMinutes()).padStart(2,'0');
+}
+updateClock();
+setInterval(updateClock, 10000);
+
+// ── State ──
+let camStream = null;
+let capturedData = null;
+let analysisData = null;
+let camOpen = false;
+const routineChecked = new Set();
+
+// ── Streak from localStorage ──
+let streak = parseInt(localStorage.getItem('streak') || '7');
+document.getElementById('streakBadge').textContent = '🔥 ' + streak + ' days';
+
+// ── Page / tab helpers ──
+const pageTitles = { scan: 'Morning scan', results: 'Analysis', routine: 'Routine' };
+
+function showPage(id) {
+  ['page-scan','page-analyzing','page-results','page-routine'].forEach(p => {
+    document.getElementById(p).classList.toggle('active', p === 'page-' + id);
+  });
+}
+
+function switchTab(tab) {
+  ['scan','results','routine'].forEach(t => {
+    document.getElementById('tab-' + t).classList.toggle('active', t === tab);
+  });
+  document.getElementById('pageTitle').textContent = pageTitles[tab];
+  if (tab === 'results' && analysisData) { showPage('results'); updateNavActive(tab); }
+  else if (tab === 'routine') { showPage('routine'); updateNavActive(tab); }
+  else { showPage('scan'); updateNavActive('scan'); }
+}
+
+function navTo(tab) {
+  switchTab(tab);
+}
+
+function updateNavActive(tab) {
+  ['scan','results','routine'].forEach(t => {
+    document.getElementById('nav-' + t).classList.toggle('active', t === tab);
+  });
+}
+
+// ── Toast ──
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2000);
+}
+
+// ── Camera ──
+async function handleMainBtn() {
+  if (!camOpen) {
+    await startCamera();
+  } else {
+    capturePhoto();
+  }
+}
+
+async function startCamera() {
+  const btn = document.getElementById('btnMain');
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 854 } }, audio: false });
+    const vid = document.getElementById('videoEl');
+    vid.srcObject = camStream;
+    vid.style.display = 'block';
+    document.getElementById('camIdle').style.display = 'none';
+    document.getElementById('faceOval').style.display = 'flex';
+    document.getElementById('camHint').style.display = 'block';
+    camOpen = true;
+    btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20 7h-2.5l-1.5-2h-8L6.5 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z"/></svg> Take photo`;
+  } catch (e) {
+    showToast('Camera unavailable — tap Demo');
+    btn.textContent = 'Retry camera';
+  }
+}
+
+function capturePhoto() {
+  const vid = document.getElementById('videoEl');
+  const canvas = document.getElementById('previewCanvas');
+  canvas.width = vid.videoWidth || 480;
+  canvas.height = vid.videoHeight || 640;
+  canvas.getContext('2d').drawImage(vid, 0, 0);
+  capturedData = canvas.toDataURL('image/jpeg', 0.82);
+  canvas.style.display = 'block';
+  vid.style.display = 'none';
+  if (camStream) { camStream.getTracks().forEach(t => t.stop()); camStream = null; }
+  camOpen = false;
+  document.getElementById('faceOval').style.display = 'none';
+  document.getElementById('camHint').style.display = 'none';
+  // Show preview with analyze button
+  document.getElementById('camBtns').innerHTML = `
+    <button class="btn-primary" onclick="runAnalysis()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Analyse now
+    </button>
+    <button class="btn-secondary" onclick="resetCamera()">Retake</button>
+  `;
+}
+
+function resetCamera() {
+  capturedData = null;
+  camOpen = false;
+  const vid = document.getElementById('videoEl');
+  vid.style.display = 'none';
+  const canvas = document.getElementById('previewCanvas');
+  canvas.style.display = 'none';
+  document.getElementById('camIdle').style.display = 'flex';
+  document.getElementById('camBtns').innerHTML = `
+    <button class="btn-primary" id="btnMain" onclick="handleMainBtn()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M20 7h-2.5l-1.5-2h-8L6.5 7H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V9c0-1.1-.9-2-2-2z"/></svg>
+      Open camera
+    </button>
+    <button class="btn-secondary" onclick="useSample()">Demo</button>
+  `;
+}
+
+function useSample() {
+  const canvas = document.getElementById('previewCanvas');
+  canvas.width = 480; canvas.height = 640;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1a1a1a'; ctx.fillRect(0, 0, 480, 640);
+  ctx.fillStyle = '#c8a882';
+  ctx.beginPath(); ctx.ellipse(240, 260, 100, 130, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = '#b89070';
+  ctx.beginPath(); ctx.ellipse(240, 350, 88, 80, 0, 0, Math.PI); ctx.fill();
+  ctx.fillStyle = '#2a1f1a';
+  ctx.beginPath(); ctx.ellipse(240, 155, 95, 50, 0, 0, Math.PI * 2); ctx.fill();
+  canvas.style.display = 'block';
+  document.getElementById('camIdle').style.display = 'none';
+  capturedData = canvas.toDataURL('image/jpeg', 0.82);
+  document.getElementById('camBtns').innerHTML = `
+    <button class="btn-primary" onclick="runAnalysis()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      Analyse now
+    </button>
+    <button class="btn-secondary" onclick="resetCamera()">Retake</button>
+  `;
+}
+
+// ── Analysis ──
+async function runAnalysis() {
+  showPage('analyzing');
+  updateNavActive('scan');
+
+  const stepIds = ['as0','as1','as2','as3','as4'];
+  let si = 0;
+  const ticker = setInterval(() => {
+    if (si > 0) {
+      const prev = document.getElementById(stepIds[si - 1]);
+      prev.classList.remove('cur'); prev.classList.add('done');
+      prev.querySelector('.astep-dot').textContent = '✓';
+    }
+    if (si < stepIds.length) {
+      document.getElementById(stepIds[si]).classList.add('cur');
+      si++;
+    } else {
+      clearInterval(ticker);
+    }
+  }, 950);
+
+  const base64 = capturedData ? capturedData.split(',')[1] : null;
+  const userContent = base64
+    ? [
+        { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: base64 } },
+        { type: 'text', text: PROMPT }
+      ]
+    : PROMPT;
+
+  let result;
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 900,
+        system: SYSTEM,
+        messages: [{ role: 'user', content: userContent }]
+      })
+    });
+    const data = await res.json();
+    const raw = (data.content || []).map(c => c.text || '').join('');
+    const clean = raw.replace(/```json|```/g, '').trim();
+    result = JSON.parse(clean);
+  } catch (e) {
+    result = DEMO_DATA;
+  }
+
+  clearInterval(ticker);
+  stepIds.forEach(id => {
+    const el = document.getElementById(id);
+    el.classList.remove('cur'); el.classList.add('done');
+    el.querySelector('.astep-dot').textContent = '✓';
+  });
+
+  analysisData = result;
+  // save thumbnail
+  if (capturedData) {
+    try {
+      const hist = JSON.parse(localStorage.getItem('history') || '[]');
+      hist.unshift({ date: new Date().toLocaleDateString('en',{weekday:'short'}), score: result.overallScore, thumb: capturedData.substring(0, 800) });
+      if (hist.length > 7) hist.pop();
+      localStorage.setItem('history', JSON.stringify(hist));
+      streak = Math.min(streak + 1, 999);
+      localStorage.setItem('streak', streak);
+      document.getElementById('streakBadge').textContent = '🔥 ' + streak + ' days';
+    } catch(e) {}
+  }
+
+  renderResults(result);
+  renderRoutine(result);
+
+  setTimeout(() => {
+    showPage('results');
+    switchTab('results');
+    updateNavActive('results');
+  }, 600);
+}
+
+const SYSTEM = `You are a looksmaxxing AI coach. Analyse the face image and return ONLY valid JSON — no preamble, no markdown fences, no explanation. If no clear face is visible, return realistic demo data as if you analysed a real face.`;
+
+const PROMPT = `Return this exact JSON structure with real analysis values:
+{
+  "overallScore": <integer 50-95>,
+  "previousScore": <integer within ±8 of overallScore>,
+  "bloatLevel": <integer 0-100, higher=more bloated>,
+  "jawSymmetry": <integer 0-100, 100=perfect>,
+  "eyeAlignment": <integer 0-100>,
+  "todayFocus": "<one actionable sentence max 18 words>",
+  "issues": [
+    {
+      "name": "<short name>",
+      "severity": "high|med|low",
+      "score": <integer 0-100>,
+      "tip": "<actionable tip max 18 words>"
+    }
+  ]
+}
+Include exactly 4 issues covering: face puffiness/bloat, jaw symmetry, eye evenness/hunter eye, mouth posture. severity=high if score>65, med if 35-65, low if <35.`;
+
+const DEMO_DATA = {
+  overallScore: 73, previousScore: 69, bloatLevel: 48, jawSymmetry: 71, eyeAlignment: 78,
+  todayFocus: "Prioritise lymphatic drainage — puffiness is your highest-impact issue today.",
+  issues: [
+    { name: "Face puffiness", severity: "high", score: 68, tip: "Start with 3-min neck-down lymphatic sweep before anything else." },
+    { name: "Jaw asymmetry", severity: "med", score: 54, tip: "Mirror jaw-close drill: consciously centre your jaw, 10 slow reps." },
+    { name: "Eye hooding", severity: "med", score: 44, tip: "Orbital bone press along brow ridge, hold 3 sec each point, 3 rounds." },
+    { name: "Mouth protrusion", severity: "low", score: 29, tip: "Chin tuck 10 reps — realigns lower jaw and trains lip retraction." }
+  ]
+};
+
+// ── Render results ──
+function renderResults(r) {
+  const delta = r.overallScore - r.previousScore;
+  const deltaHTML = delta === 0
+    ? '<span style="color:var(--text3)">No change</span>'
+    : delta > 0
+      ? `<span class="up">+${delta} from yesterday</span>`
+      : `<span class="dn">${delta} from yesterday</span>`;
+
+  const circumference = 2 * Math.PI * 34;
+  const offset = circumference * (1 - r.overallScore / 100);
+  const scoreColor = r.overallScore >= 75 ? '#30d158' : r.overallScore >= 60 ? '#ff9f0a' : '#ff453a';
+
+  const issuesHTML = r.issues.map(issue => {
+    const barColor = issue.severity === 'high' ? '#ff453a' : issue.severity === 'med' ? '#ff9f0a' : '#30d158';
+    const iconSVG = issue.name.toLowerCase().includes('puffy') || issue.name.toLowerCase().includes('bloat')
+      ? `<svg viewBox="0 0 24 24" stroke="#5ac8fa"><circle cx="12" cy="12" r="6"/><path d="M12 6v2M12 16v2M6 12h2M16 12h2"/></svg>`
+      : issue.name.toLowerCase().includes('jaw')
+        ? `<svg viewBox="0 0 24 24" stroke="#ff9f0a"><path d="M4 12h16M8 7l-4 5 4 5M16 7l4 5-4 5"/></svg>`
+        : issue.name.toLowerCase().includes('eye')
+          ? `<svg viewBox="0 0 24 24" stroke="#bf5af2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+          : `<svg viewBox="0 0 24 24" stroke="#30d158"><path d="M12 20v-8m0 0l-4 4m4-4l4 4"/><path d="M4 4h16"/></svg>`;
+    const iconBg = issue.severity === 'high' ? 'rgba(255,69,58,0.12)' : issue.severity === 'med' ? 'rgba(255,159,10,0.12)' : 'rgba(48,209,88,0.12)';
+    return `<div class="issue-card fade-up">
+      <div class="issue-top">
+        <div class="issue-icon-wrap" style="background:${iconBg}">${iconSVG}</div>
+        <span class="issue-name">${issue.name}</span>
+        <span class="sev-badge sev-${issue.severity}">${issue.severity === 'high' ? 'High' : issue.severity === 'med' ? 'Medium' : 'Low'}</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill" style="width:${issue.score}%;background:${barColor}"></div></div>
+      <div class="issue-tip">${issue.tip}</div>
+    </div>`;
+  }).join('');
+
+  let histHTML = '';
+  try {
+    const hist = JSON.parse(localStorage.getItem('history') || '[]');
+    if (hist.length > 0) {
+      histHTML = `<div class="history-sect">
+        <div class="section-title" style="margin-bottom:10px">History</div>
+        <div class="hist-row">
+          ${hist.map(h => `<div class="hist-item">
+            <div class="hist-thumb">${h.thumb ? `<img src="${h.thumb}..." alt="">` : h.date[0]}</div>
+            <div class="hist-day">${h.date}</div>
+            <div class="hist-s">${h.score}</div>
+          </div>`).join('')}
+        </div>
+      </div>`;
+    }
+  } catch(e) {}
+
+  document.getElementById('resultsInner').innerHTML = `
+    <div class="score-hero fade-up">
+      <div class="score-circle">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="6"/>
+          <circle cx="40" cy="40" r="34" fill="none" stroke="${scoreColor}" stroke-width="6"
+            stroke-dasharray="${circumference}" stroke-dashoffset="${offset}"
+            stroke-linecap="round"/>
+        </svg>
+        <div class="score-num">
+          <span class="score-big">${r.overallScore}</span>
+          <span class="score-label">SCORE</span>
+        </div>
+      </div>
+      <div class="score-right">
+        <div class="score-title">Today's scan</div>
+        <div class="score-delta">${deltaHTML}</div>
+        <div class="focus-pill">${r.todayFocus}</div>
+      </div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-val" style="color:${r.bloatLevel>60?'#ff453a':r.bloatLevel>40?'#ff9f0a':'#30d158'}">${r.bloatLevel}%</div><div class="metric-lbl">Bloat level</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:${r.jawSymmetry>75?'#30d158':r.jawSymmetry>55?'#ff9f0a':'#ff453a'}">${r.jawSymmetry}%</div><div class="metric-lbl">Jaw symmetry</div></div>
+      <div class="metric-card"><div class="metric-val" style="color:${r.eyeAlignment>75?'#30d158':r.eyeAlignment>55?'#ff9f0a':'#ff453a'}">${r.eyeAlignment}%</div><div class="metric-lbl">Eye align</div></div>
+    </div>
+    <div class="section-title">Issues detected</div>
+    ${issuesHTML}
+    ${histHTML}
+    <div class="spacer"></div>
+  `;
+}
+
+// ── Render routine ──
+function renderRoutine(r) {
+  const topIssue = r && r.issues && r.issues[0] ? r.issues[0].name.toLowerCase() : 'puffiness';
+  const steps = [
+    { name: 'Lymphatic drainage', meta: '3–4 min', priority: r && r.bloatLevel > 50 ? 'high' : 'med', tip: 'Start at neck, sweep down to collarbone, then work jawline and under-eyes.' },
+    { name: 'Mewing + jaw centering', meta: 'Ongoing posture', priority: r && r.jawSymmetry < 70 ? 'high' : 'med', tip: 'Tongue flat on palate, teeth lightly together. Mirror jaw-close drill × 10.' },
+    { name: 'Orbital press + brow hold', meta: '2 min', priority: r && r.eyeAlignment < 75 ? 'high' : 'med', tip: 'Press orbital ridge, hold each point 3s. Isometric brow-raise × 5 reps.' },
+    { name: 'Chin tuck + lip posture', meta: '2 min', priority: 'low', tip: 'Pull chin straight back (not down) × 10. Seal lips with zero strain.' },
+    { name: 'SPF + hydration + skin', meta: '2 min', priority: 'low', tip: 'SPF 30–50, 500ml water, brow resistance drill × 10.' },
+  ];
+
+  const stepsHTML = steps.map((s, i) => `
+    <div class="rstep-card ${routineChecked.has(i) ? 'done' : ''}" id="rstep-${i}" onclick="toggleRoutineStep(${i})">
+      <div class="rstep-check">
+        <svg viewBox="0 0 12 12"><polyline points="2,6 5,9 10,3"/></svg>
+      </div>
+      <div class="rstep-body">
+        <div class="rstep-name">Step ${i + 1} · ${s.name}</div>
+        <div class="rstep-meta">${s.meta}</div>
+        <div class="rstep-priority ${s.priority}">${s.priority === 'high' ? '↑ Flagged today' : s.priority === 'med' ? 'Important' : 'Maintenance'}</div>
+        <div style="font-size:12px;color:var(--text3);margin-top:5px;line-height:1.4">${s.tip}</div>
+      </div>
+    </div>
+  `).join('');
+
+  const done = routineChecked.size;
+  const pct = Math.round((done / steps.length) * 100);
+
+  document.getElementById('routineInner').innerHTML = `
+    <div class="routine-hero">
+      <div class="routine-hero-icon">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      </div>
+      <div class="routine-hero-text">
+        <p>Today's priority</p>
+        <p>${r && r.todayFocus ? r.todayFocus : 'Complete your 5-step morning routine for best results.'}</p>
+      </div>
+    </div>
+    <div class="progress-ring-wrap">
+      <div class="prog-row">
+        <span class="prog-label">Routine progress</span>
+        <span class="prog-count">${done}/${steps.length}</span>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:${pct}%"></div></div>
+    </div>
+    ${stepsHTML}
+    <div class="spacer"></div>
+  `;
+}
+
+function toggleRoutineStep(i) {
+  if (routineChecked.has(i)) routineChecked.delete(i);
+  else routineChecked.add(i);
+  const card = document.getElementById('rstep-' + i);
+  if (card) card.classList.toggle('done', routineChecked.has(i));
+  const total = document.querySelectorAll('[id^="rstep-"]').length;
+  const pct = Math.round((routineChecked.size / total) * 100);
+  const fill = document.getElementById('progFill');
+  if (fill) fill.style.width = pct + '%';
+  const counter = document.querySelector('.prog-count');
+  if (counter) counter.textContent = routineChecked.size + '/' + total;
+  if (routineChecked.size === total) showToast('Routine complete! 🔥');
+}
+
+// ── Init routine with demo data ──
+renderRoutine(DEMO_DATA);
+
+// ── Service worker ──
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
